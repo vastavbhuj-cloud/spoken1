@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACTIVE STUDY CENTER - Speaking Test</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app-card { background: white; width: 100%; max-width: 600px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; }
+        h1 { color: #d93025; font-size: 24px; margin-bottom: 5px; }
+        .subtitle { color: #5f6368; font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        
+        .task-box { background: #fff8e1; border: 2px solid #ffc107; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .sentence-to-speak { font-size: 22px; font-weight: bold; color: #333; margin-top: 10px; font-style: italic; }
+        
+        .mic-btn { width: 80px; height: 80px; border-radius: 50%; border: none; background: #d93025; color: white; font-size: 30px; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(217, 48, 37, 0.4); }
+        .mic-btn:hover { transform: scale(1.1); }
+        .mic-btn.recording { background: #34a853; animation: pulse 1.5s infinite; }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(52, 168, 83, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 168, 83, 0); }
+        }
+
+        .result-box { margin-top: 20px; padding: 15px; border-radius: 10px; min-height: 50px; font-weight: bold; }
+        .correct { background: #e6ffed; color: #1e7e34; border: 1px solid #1e7e34; }
+        .wrong { background: #ffeef0; color: #d93025; border: 1px solid #d93025; }
+        
+        #user-speech { color: #555; font-size: 14px; margin-top: 10px; }
+        #next-btn { background: #1a73e8; color: white; padding: 12px 30px; border: none; border-radius: 8px; margin-top: 20px; cursor: pointer; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="app-card">
+    <h1>ACTIVE STUDY CENTER</h1>
+    <div class="subtitle">English Speaking Practice Test</div>
+
+    <div class="task-box">
+        <p>નીચે આપેલું વાક્ય મોટેથી બોલો:</p>
+        <div class="sentence-to-speak" id="target-text">Loading...</div>
+    </div>
+
+    <button id="mic-btn" class="mic-btn" onclick="startRecognition()">🎤</button>
+    <p id="status">માઈક ચાલુ કરવા બટન દબાવો</p>
+
+    <div id="result-display" class="result-box" style="display:none;"></div>
+    <p id="user-speech"></p>
+
+    <button id="next-btn" onclick="nextQuestion()">Next Question ➜</button>
+</div>
+
+<script>
+    const speakingData = [
+        "I am learning English today",
+        "The weather is very nice",
+        "I want to become a computer expert",
+        "Practice makes a man perfect",
+        "Honesty is the best policy",
+        "I love my country India",
+        "Education is the key to success"
+    ];
+
+    let currentIdx = 0;
+    const targetTextDiv = document.getElementById('target-text');
+    const micBtn = document.getElementById('mic-btn');
+    const resultDisplay = document.getElementById('result-display');
+    const userSpeechPara = document.getElementById('user-speech');
+    const nextBtn = document.getElementById('next-btn');
+
+    targetTextDiv.innerText = speakingData[currentIdx];
+
+    // Speech Recognition Setup
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+
+    function startRecognition() {
+        recognition.start();
+        micBtn.classList.add('recording');
+        document.getElementById('status').innerText = "સાંભળી રહ્યો છું... બોલો!";
+        resultDisplay.style.display = "none";
+    }
+
+    recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+        const target = speakingData[currentIdx].toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"");
+
+        micBtn.classList.remove('recording');
+        document.getElementById('status').innerText = "પૂરું થયું!";
+        userSpeechPara.innerText = "તમે બોલ્યા: " + event.results[0][0].transcript;
+        
+        resultDisplay.style.display = "block";
+        if (transcript === target) {
+            resultDisplay.innerText = "Excellent! Perfect Pronunciation! ✅";
+            resultDisplay.className = "result-box correct";
+            nextBtn.style.display = "inline-block";
+        } else {
+            resultDisplay.innerText = "Try Again! થોડી ભૂલ છે. ❌";
+            resultDisplay.className = "result-box wrong";
+        }
+    };
+
+    recognition.onerror = function(event) {
+        micBtn.classList.remove('recording');
+        alert("માઈક્રોફોન એરર: મહેરબાની કરીને માઈકને પરમિશન આપો.");
+    };
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < speakingData.length) {
+            targetTextDiv.innerText = speakingData[currentIdx];
+            resultDisplay.style.display = "none";
+            userSpeechPara.innerText = "";
+            nextBtn.style.display = "none";
+            document.getElementById('status').innerText = "માઈક ચાલુ કરવા બટન દબાવો";
+        } else {
+            targetTextDiv.innerText = "અભિનંદન! તમે બધી સ્પિકિંગ ટેસ્ટ પૂરી કરી! 🎉";
+            micBtn.style.display = "none";
+            nextBtn.style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
